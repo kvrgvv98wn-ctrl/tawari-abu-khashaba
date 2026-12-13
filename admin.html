@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحكم طوارئ أبو خشبة</title>
+<meta name="theme-color" content="#0b7d91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تحكم أبو خشبة">
+<link rel="apple-touch-icon" href="admin-icon.png">
+<link rel="icon" type="image/png" href="admin-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{--bg:#f3e5c8;--card:#fffaf0;--card2:#fdf3dc;--ink:#4a2c14;--muted:#7d5a33;
+    --brown:#8a4b16;--brown2:#6e3808;--turq:#0e9db5;--turq2:#0b7d91;
+    --line:rgba(138,75,22,.35);--wa:#1faa55;--red:#b3261e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--bg),#f6ead0);line-height:1.65;font-size:17px}
+  .topband{height:22px;background:
+    repeating-linear-gradient(45deg,var(--turq) 0 14px,transparent 14px 28px),
+    repeating-linear-gradient(-45deg,var(--brown) 0 14px,#e8b25c 14px 28px);
+    border-bottom:3px solid var(--turq2)}
+  main{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:29px;font-weight:900;color:var(--brown2);text-align:center;margin:8px 0 2px}
+  .sub{text-align:center;color:var(--muted);font-weight:800;margin-bottom:18px}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:2px solid var(--line);
+    border-radius:22px;padding:20px 18px;margin-bottom:14px;box-shadow:0 5px 15px rgba(110,56,8,.16)}
+  label{display:block;font-size:16px;font-weight:900;margin:14px 2px 7px}
+  input{width:100%;padding:15px 16px;border:2px solid var(--line);border-radius:16px;
+    font-size:17px;font-weight:700;background:#fffdf7;color:var(--ink);outline:none;font-family:inherit}
+  input:focus{border-color:var(--turq2);box-shadow:0 0 0 4px rgba(14,157,181,.20)}
+  input[type=email],input[type=password],input[type=tel]{direction:ltr;text-align:left}
+  .btn{width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;font-size:19px;
+    font-weight:900;color:#fff;cursor:pointer;font-family:inherit;
+    background:linear-gradient(145deg,#17b3cc,var(--turq2))}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.55}
+  .msg{margin-top:14px;text-align:center;font-weight:900;min-height:28px}
+  .msg.err{color:var(--red)} .msg.ok{color:#137a3a}
+  .name{font-size:21px;font-weight:900}
+  .meta{color:var(--muted);font-weight:800;margin-top:3px}
+  .phone{direction:ltr;unicode-bidi:embed;font-weight:900;color:var(--brown2);font-size:18px}
+  .acts{display:flex;gap:11px;margin-top:16px}
+  .acts button{flex:1;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;
+    color:#fff;cursor:pointer;font-family:inherit}
+  .approve{background:linear-gradient(145deg,#2bc866,var(--wa))}
+  .reject{background:linear-gradient(145deg,#d6453d,var(--red))}
+  .acts button[disabled]{opacity:.55}
+  .empty{text-align:center;color:var(--muted);font-weight:800;padding:30px 10px}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .toprow .count{font-weight:900;color:var(--brown2);font-size:20px}
+  .smallbtn{border:2px solid var(--turq);background:#fffdf7;color:var(--turq2);border-radius:999px;
+    padding:8px 16px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}
+  .smallbtn:active{transform:scale(.97)}
+  .stats{display:grid;grid-template-columns:1fr;gap:14px}
+  .stat{text-align:center;padding:24px 14px}
+  .stat .num{font-size:52px;font-weight:900;color:var(--turq2);line-height:1.15}
+  .stat .lbl{font-size:19px;font-weight:900;color:var(--brown2)}
+  .stat .hint{color:var(--muted);font-weight:800;font-size:14px;margin-top:2px}
+  .rowcard{display:flex;align-items:center;gap:12px;padding:16px 18px}
+  .rowcard .grow{flex:1;min-width:0}
+  .rowcard .name{font-size:19px;overflow-wrap:anywhere}
+  .delbtn{flex:none;border:0;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:900;
+    color:#fff;cursor:pointer;font-family:inherit;
+    background:linear-gradient(145deg,#d6453d,var(--red))}
+  .delbtn[disabled]{opacity:.55}
+  .searchwrap{margin-bottom:14px}
+  nav.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:linear-gradient(180deg,#fffaf0,#fdf3dc);border-top:3px solid var(--turq2);
+    box-shadow:0 -4px 16px rgba(110,56,8,.18);
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav.bottomnav .tabs{max-width:560px;margin:0 auto;display:flex}
+  nav.bottomnav button{flex:1;border:0;background:transparent;cursor:pointer;font-family:inherit;
+    padding:10px 2px 12px;font-size:15px;font-weight:900;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  nav.bottomnav button .ico{font-size:24px;line-height:1.2}
+  nav.bottomnav button.active{color:var(--turq2)}
+  nav.bottomnav button.active::before{content:"";position:absolute;top:0;left:22%;right:22%;
+    height:4px;border-radius:0 0 6px 6px;background:var(--turq2)}
+  .badge{position:absolute;top:4px;inset-inline-start:calc(50% + 8px);
+    background:var(--red);color:#fff;font-size:13px;font-weight:900;min-width:23px;height:23px;
+    border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 6px}
+  .badge.show{display:flex}
+</style>
+</head>
+<body>
+<div class="topband"></div>
+<main>
+  <h1>🛡️ تحكم طوارئ أبو خشبة</h1>
+  <div class="sub">لوحة المطوّر محمد مسعود</div>
+
+  <!-- تسجيل الدخول -->
+  <section class="card" id="loginCard">
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" autocomplete="username" placeholder="email@example.com">
+    <label for="password">كلمة السر</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn" id="loginBtn" type="button">دخول</button>
+    <div class="msg" id="loginMsg" role="status"></div>
+  </section>
+
+  <!-- التطبيق بعد الدخول -->
+  <section id="appCard" style="display:none">
+    <div class="toprow">
+      <span class="count" id="viewTitle">🏠 الرئيسية</span>
+      <span>
+        <button class="smallbtn" id="refreshBtn" type="button">🔄 تحديث</button>
+        <button class="smallbtn" id="logoutBtn" type="button">خروج</button>
+      </span>
+    </div>
+
+    <!-- الرئيسية -->
+    <div id="view-home" class="view">
+      <div class="stats">
+        <div class="card stat">
+          <div class="num" id="statOpens">…</div>
+          <div class="lbl">📱 فتحوا التطبيق</div>
+          <div class="hint">عدد الأجهزة المختلفة اللي فتحت التطبيق</div>
+        </div>
+        <div class="card stat">
+          <div class="num" id="statContacts">…</div>
+          <div class="lbl">📒 أرقام الدليل</div>
+          <div class="hint">كل الأرقام اللي ظاهرة في التطبيق</div>
+        </div>
+        <div class="card stat">
+          <div class="num" id="statPending">…</div>
+          <div class="lbl">⏳ أرقام مستنية</div>
+          <div class="hint">أرقام الناس بعتتها ومستنية موافقتك</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- المستنية -->
+    <div id="view-pending" class="view" style="display:none">
+      <div id="pendingList"></div>
+    </div>
+
+    <!-- إضافة -->
+    <div id="view-add" class="view" style="display:none">
+      <div class="card">
+        <label for="addName">الاسم</label>
+        <input id="addName" type="text" placeholder="مثال: دكتور أحمد">
+        <label for="addPhone">رقم التليفون</label>
+        <input id="addPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+        <label for="addProfession">المهنة / القسم</label>
+        <input id="addProfession" type="text" list="professions" placeholder="اختار أو اكتب">
+        <datalist id="professions">
+          <option value="أرقام حكومية مهمة"></option>
+          <option value="مستشفى"></option>
+          <option value="عيادة وأطباء"></option>
+          <option value="صيدلية"></option>
+          <option value="مطعم"></option>
+          <option value="مشويات"></option>
+          <option value="جزارة لحوم"></option>
+          <option value="كوافير حريمي"></option>
+          <option value="حلاق رجالي"></option>
+          <option value="نقاش ودهانات"></option>
+          <option value="ورشة نجارة"></option>
+          <option value="سباكة"></option>
+          <option value="كهربائي"></option>
+          <option value="ميكانيكي سيارات"></option>
+          <option value="سوبر ماركت"></option>
+          <option value="مخبز"></option>
+          <option value="قاعة أفراح"></option>
+          <option value="فرقة مزمار بلدي"></option>
+          <option value="استوديو تصوير"></option>
+          <option value="أخرى"></option>
+        </datalist>
+        <label for="addArea">المنطقة</label>
+        <input id="addArea" type="text" placeholder="مثال: رشيد">
+        <button class="btn" id="addBtn" type="button">➕ ضيف الرقم على طول</button>
+      </div>
+    </div>
+
+    <!-- الأرقام -->
+    <div id="view-directory" class="view" style="display:none">
+      <div class="searchwrap">
+        <input id="searchInput" type="search" placeholder="🔍 دوّر بالاسم أو الرقم أو المهنة أو المنطقة">
+      </div>
+      <div id="directoryList"></div>
+    </div>
+
+    <div class="msg" id="appMsg" role="status"></div>
+  </section>
+</main>
+
+<nav class="bottomnav" id="bottomNav" style="display:none">
+  <div class="tabs">
+    <button type="button" data-view="home" class="active">
+      <span class="ico">🏠</span><span>الرئيسية</span>
+    </button>
+    <button type="button" data-view="pending">
+      <span class="ico">⏳</span><span>المستنية</span>
+      <span class="badge" id="pendingBadge">0</span>
+    </button>
+    <button type="button" data-view="add">
+      <span class="ico">➕</span><span>إضافة</span>
+    </button>
+    <button type="button" data-view="directory">
+      <span class="ico">📒</span><span>الأرقام</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+var SUPABASE_URL = "https://qbeekhthzyiqctoplyzm.supabase.co";
+var SUPABASE_KEY = "sb_publishable_Byb8ueuEAHcEwEOLxnj26w_c2-SPTIE";
+var LS_ACCESS = "tawari_admin_access_token";
+var LS_REFRESH = "tawari_admin_refresh_token";
+
+var accessToken = null, refreshToken = null;
+try {
+  accessToken = localStorage.getItem(LS_ACCESS);
+  refreshToken = localStorage.getItem(LS_REFRESH);
+} catch (e) {}
+
+var pendingRows = [];
+var contactsCache = [];
+var currentView = "home";
+var VIEW_TITLES = {
+  home: "🏠 الرئيسية",
+  pending: "⏳ الأرقام المستنية",
+  add: "➕ إضافة رقم",
+  directory: "📒 أرقام الدليل"
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function $(id) { return document.getElementById(id); }
+function setMsg(text, kind) {
+  var m = $("appMsg");
+  m.className = "msg" + (kind ? " " + kind : "");
+  m.textContent = text || "";
+}
+function saveTokens(data) {
+  accessToken = data.access_token || null;
+  if (data.refresh_token) refreshToken = data.refresh_token;
+  try {
+    if (accessToken) localStorage.setItem(LS_ACCESS, accessToken);
+    if (refreshToken) localStorage.setItem(LS_REFRESH, refreshToken);
+  } catch (e) {}
+}
+function clearTokens() {
+  accessToken = null; refreshToken = null;
+  try {
+    localStorage.removeItem(LS_ACCESS);
+    localStorage.removeItem(LS_REFRESH);
+  } catch (e) {}
+}
+
+/* طلب للسيرفر مع تجديد الجلسة مرة واحدة لو التوكن خلص (401) */
+function api(path, options, retried) {
+  options = options || {};
+  var headers = {"apikey": SUPABASE_KEY,
+                 "Authorization": "Bearer " + (accessToken || SUPABASE_KEY)};
+  if (options.headers) for (var k in options.headers) headers[k] = options.headers[k];
+  var opts = {method: options.method || "GET", headers: headers};
+  if (options.body) opts.body = options.body;
+  return fetch(SUPABASE_URL + path, opts).then(function (res) {
+    if (res.status === 401 && !retried && refreshToken) {
+      return refreshSession().then(function (ok) {
+        if (!ok) { showLogin(); throw new Error("auth"); }
+        return api(path, options, true);
+      });
+    }
+    if (res.status === 401 || res.status === 403) {
+      showLogin();
+      throw new Error("auth");
+    }
+    return res;
+  });
+}
+function refreshSession() {
+  return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({refresh_token: refreshToken})
+  }).then(function (res) {
+    if (!res.ok) return false;
+    return res.json().then(function (data) { saveTokens(data); return !!accessToken; });
+  }).catch(function () { return false; });
+}
+
+/* عدّ الصفوف من ترويسة content-range من غير ما ننزّل كل البيانات */
+function countRows(table) {
+  return api("/rest/v1/" + table + "?select=id&limit=1", {
+    headers: {"Prefer": "count=exact"}
+  }).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    var range = res.headers.get("content-range") || "";
+    var total = parseInt(range.split("/")[1], 10);
+    return isNaN(total) ? 0 : total;
+  });
+}
+
+function showApp() {
+  $("loginCard").style.display = "none";
+  $("appCard").style.display = "block";
+  $("bottomNav").style.display = "block";
+  loadAll();
+}
+function showLogin() {
+  clearTokens();
+  $("loginCard").style.display = "block";
+  $("appCard").style.display = "none";
+  $("bottomNav").style.display = "none";
+}
+
+$("loginBtn").addEventListener("click", function () {
+  var btn = this, msg = $("loginMsg");
+  var email = $("email").value.trim();
+  var password = $("password").value;
+  if (!email || !password) {
+    msg.className = "msg err"; msg.textContent = "اكتب الإيميل وكلمة السر."; return;
+  }
+  btn.disabled = true; msg.className = "msg"; msg.textContent = "جاري الدخول…";
+  fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({email: email, password: password})
+  }).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function (data) {
+    saveTokens(data);
+    $("password").value = "";
+    msg.textContent = "";
+    showApp();
+  }).catch(function () {
+    msg.className = "msg err";
+    msg.textContent = "الإيميل أو كلمة السر غلط، حاول تاني.";
+  }).then(function () { btn.disabled = false; });
+});
+$("password").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("loginBtn").click();
+});
+$("logoutBtn").addEventListener("click", function () {
+  showLogin();
+  var msg = $("loginMsg");
+  msg.className = "msg ok"; msg.textContent = "خرجت خلاص، مع السلامة 👋";
+});
+$("refreshBtn").addEventListener("click", loadAll);
+
+/* التنقل بين التبويبات */
+document.querySelectorAll("#bottomNav button[data-view]").forEach(function (btn) {
+  btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view")); });
+});
+function switchView(view) {
+  currentView = view;
+  ["home", "pending", "add", "directory"].forEach(function (v) {
+    $("view-" + v).style.display = (v === view) ? "block" : "none";
+  });
+  document.querySelectorAll("#bottomNav button[data-view]").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-view") === view);
+  });
+  $("viewTitle").textContent = VIEW_TITLES[view];
+  setMsg("");
+  window.scrollTo(0, 0);
+}
+
+function loadAll() {
+  setMsg("جاري التحميل…");
+  var opens = api("/rest/v1/app_opens?select=device_id&limit=10000")
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (rows) {
+      var seen = {};
+      rows.forEach(function (r) { if (r.device_id) seen[r.device_id] = true; });
+      $("statOpens").textContent = Object.keys(seen).length;
+    });
+  var contactsCount = countRows("contacts").then(function (n) {
+    $("statContacts").textContent = n;
+  });
+  var pendingCount = countRows("pending_contacts").then(function (n) {
+    $("statPending").textContent = n;
+    updateBadge(n);
+  });
+  var pending = api("/rest/v1/pending_contacts?select=*&order=created_at.asc")
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (rows) {
+      pendingRows = rows;
+      updateBadge(rows.length);
+      $("statPending").textContent = rows.length;
+      renderPending();
+    });
+  var directory = api("/rest/v1/contacts?select=*&order=name.asc&limit=10000")
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (rows) {
+      contactsCache = rows;
+      renderDirectory();
+    });
+  Promise.all([opens, contactsCount, pendingCount, pending, directory])
+    .then(function () { setMsg(""); })
+    .catch(function (e) {
+      if (e.message === "auth") return;
+      setMsg("مش قادرين نوصل للسيرفر، اتأكد إن النت شغال ودوس تحديث 🔄", "err");
+    });
+}
+function updateBadge(n) {
+  var b = $("pendingBadge");
+  b.textContent = n;
+  b.classList.toggle("show", n > 0);
+}
+
+/* ---- الأرقام المستنية ---- */
+function renderPending() {
+  var box = $("pendingList");
+  if (!pendingRows.length) {
+    box.innerHTML = '<div class="card empty">✅ مفيش أرقام مستنية الموافقة دلوقتي.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  pendingRows.forEach(function (r) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="name">' + esc(r.name) + '</div>' +
+      '<div class="meta">' + esc(r.profession) + ' — ' + esc(r.area) + '</div>' +
+      '<div class="phone">' + esc(r.phone) + '</div>' +
+      '<div class="acts">' +
+        '<button type="button" class="approve">✅ موافقة</button>' +
+        '<button type="button" class="reject">❌ رفض</button>' +
+      '</div>';
+    card.querySelector(".approve").addEventListener("click", function () { actPending(r, true, card); });
+    card.querySelector(".reject").addEventListener("click", function () { actPending(r, false, card); });
+    box.appendChild(card);
+  });
+}
+function actPending(r, approve, card) {
+  card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+  var del = function () {
+    return api("/rest/v1/pending_contacts?id=eq." + encodeURIComponent(r.id),
+      {method: "DELETE", headers: {"Prefer": "return=minimal"}});
+  };
+  var work = approve
+    ? api("/rest/v1/contacts", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Prefer": "return=minimal"},
+        body: JSON.stringify({name: r.name, phone: r.phone,
+                              profession: r.profession, area: r.area})
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return del();
+      })
+    : del();
+  work.then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setMsg(approve ? "تمت الموافقة ✅ الرقم ظهر في التطبيق." : "اترفض الرقم واتشال.", "ok");
+    loadAll();
+  }).catch(function (e) {
+    if (e.message === "auth") return;
+    setMsg("حصلت مشكلة، حاول تاني.", "err");
+    card.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+  });
+}
+
+/* ---- إضافة رقم ---- */
+function normalizePhone(raw) {
+  var p = String(raw || "")
+    .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+    .replace(/[\s\-()]/g, "");
+  if (p.indexOf("+20") === 0) p = "0" + p.slice(3);
+  else if (p.indexOf("0020") === 0) p = "0" + p.slice(4);
+  return p;
+}
+function validEgyptianPhone(p) {
+  if (/^01[0125]\d{8}$/.test(p)) return true;          /* موبايل */
+  if (/^0\d{8,10}$/.test(p)) return true;              /* أرضي بكود المحافظة */
+  if (/^\d{3,5}$/.test(p)) return true;                /* خط ساخن حكومي */
+  return false;
+}
+$("addBtn").addEventListener("click", function () {
+  var btn = this;
+  var name = $("addName").value.trim();
+  var phone = normalizePhone($("addPhone").value);
+  var profession = $("addProfession").value.trim();
+  var area = $("addArea").value.trim();
+  if (!name || !phone || !profession || !area) {
+    setMsg("املأ كل الخانات: الاسم والرقم والمهنة والمنطقة.", "err"); return;
+  }
+  if (!validEgyptianPhone(phone)) {
+    setMsg("رقم التليفون مش مظبوط، اتأكد منه (مثال: 01012345678).", "err"); return;
+  }
+  btn.disabled = true;
+  setMsg("جاري الإضافة…");
+  api("/rest/v1/contacts", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Prefer": "return=minimal"},
+    body: JSON.stringify({name: name, phone: phone, profession: profession, area: area})
+  }).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    $("addName").value = ""; $("addPhone").value = "";
+    $("addProfession").value = ""; $("addArea").value = "";
+    setMsg("اتضاف ✅ الرقم ظهر في التطبيق على طول.", "ok");
+    loadAll();
+  }).catch(function (e) {
+    if (e.message === "auth") return;
+    setMsg("حصلت مشكلة في الإضافة، حاول تاني.", "err");
+  }).then(function () { btn.disabled = false; });
+});
+
+/* ---- أرقام الدليل ---- */
+$("searchInput").addEventListener("input", renderDirectory);
+function renderDirectory() {
+  var q = $("searchInput").value.trim().toLowerCase();
+  var rows = contactsCache.filter(function (r) {
+    if (!q) return true;
+    return [r.name, r.phone, r.profession, r.area].some(function (v) {
+      return String(v || "").toLowerCase().indexOf(q) !== -1;
+    });
+  });
+  var box = $("directoryList");
+  if (!rows.length) {
+    box.innerHTML = '<div class="card empty">🔍 مفيش أرقام مطابقة لبحثك.</div>';
+    return;
+  }
+  var shown = rows.slice(0, 200);
+  box.innerHTML = "";
+  shown.forEach(function (r) {
+    var card = document.createElement("div");
+    card.className = "card rowcard";
+    card.innerHTML =
+      '<div class="grow">' +
+        '<div class="name">' + esc(r.name) + '</div>' +
+        '<div class="meta">' + esc(r.profession) + ' — ' + esc(r.area) + '</div>' +
+        '<div class="phone">' + esc(r.phone) + '</div>' +
+      '</div>' +
+      '<button type="button" class="delbtn">🗑️ حذف</button>';
+    card.querySelector(".delbtn").addEventListener("click", function () {
+      deleteContact(r, this);
+    });
+    box.appendChild(card);
+  });
+  if (rows.length > shown.length) {
+    var note = document.createElement("div");
+    note.className = "card empty";
+    note.textContent = "عرضنا أول " + shown.length + " رقم من " + rows.length +
+      " — دوّر بالبحث عشان توصل للباقي.";
+    box.appendChild(note);
+  }
+}
+function deleteContact(r, btn) {
+  if (!confirm("متأكد إنك عايز تحذف «" + r.name + "» (" + r.phone + ") من الدليل؟")) return;
+  btn.disabled = true;
+  api("/rest/v1/contacts?id=eq." + encodeURIComponent(r.id),
+    {method: "DELETE", headers: {"Prefer": "return=minimal"}})
+  .then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    contactsCache = contactsCache.filter(function (c) { return c.id !== r.id; });
+    renderDirectory();
+    setMsg("اتحذف الرقم من الدليل 🗑️", "ok");
+    countRows("contacts").then(function (n) { $("statContacts").textContent = n; })
+      .catch(function () {});
+  }).catch(function (e) {
+    if (e.message === "auth") return;
+    btn.disabled = false;
+    setMsg("حصلت مشكلة في الحذف، حاول تاني.", "err");
+  });
+}
+
+if (accessToken) showApp();
+</script>
+</body>
+</html>

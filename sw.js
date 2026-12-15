@@ -1,5 +1,5 @@
 /* طوارئ PWA service worker — offline app shell; Supabase data handled by app cache */
-var CACHE = "tawari-pwa-v2";
+var CACHE = "tawari-pwa-v3";
 var SHELL = ["./index.html","./app.webmanifest"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);})

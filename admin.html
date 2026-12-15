@@ -464,6 +464,14 @@ function loadAll() {
         });
     })
     .then(function (rows) {
+      // أحدث نسخة منشورة من version.json، مش أكبر نسخة وصلت للعدّاد
+      return fetch("https://raw.githubusercontent.com/kvrgvv98wn-ctrl/tawari-abu-khashaba/main/version.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (rel) { return { rows: rows, rel: rel }; });
+    })
+    .then(function (data) {
+      var rows = data.rows, rel = data.rel;
       var seen = {}, latest = {}, maxV = 0, maxName = "";
       rows.forEach(function (r) {
         if (!r.device_id) return;
@@ -472,13 +480,15 @@ function loadAll() {
         if (v > maxV) { maxV = v; maxName = r.app_version_name || ""; }
         if (v && !(r.device_id in latest)) latest[r.device_id] = v;
       });
+      var targetV = (rel && Number(rel.versionCode)) || maxV;
+      var targetName = (rel && rel.versionName) || maxName;
       $("statOpens").textContent = Object.keys(seen).length;
-      if (maxV) {
+      if (targetV) {
         var n = 0;
-        Object.keys(latest).forEach(function (d) { if (latest[d] === maxV) n++; });
+        Object.keys(latest).forEach(function (d) { if (latest[d] === targetV) n++; });
         $("statUpdated").textContent = n;
         $("statUpdatedHint").textContent =
-          "جهاز على أحدث نسخة" + (maxName ? " (" + maxName + ")" : "");
+          "جهاز على أحدث نسخة" + (targetName ? " (" + targetName + ")" : "");
       } else {
         $("statUpdated").textContent = "0";
         $("statUpdatedHint").textContent =

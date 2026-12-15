@@ -239,6 +239,68 @@ try {
 } catch (e) {}
 
 var pendingRows = [];
+var knownPendingIds = null; /* null until first load: no sound for existing rows */
+/* Alert sound when a new pending entry arrives (WebAudio chime).
+   Browsers only allow sound after a tap/click, so we unlock on first interaction. */
+var _alertCtx = null;
+function unlockAlertSound() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_alertCtx) _alertCtx = new AC();
+    if (_alertCtx.state === "suspended") _alertCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", unlockAlertSound);
+document.addEventListener("keydown", unlockAlertSound);
+function playNewAlertSound() {
+  try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+  try {
+    unlockAlertSound();
+    if (!_alertCtx) return;
+    var ctx = _alertCtx;
+    [880, 1174.66, 1567.98].forEach(function (freq, i) {
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      var t = ctx.currentTime + i * 0.16;
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.4);
+    });
+  } catch (e) {}
+}
+function notePendingRows(rows, silent) {
+  var ids = rows.map(function (r) { return String(r.id); });
+  if (knownPendingIds !== null && !silent) {
+    var fresh = ids.filter(function (id) { return knownPendingIds.indexOf(id) < 0; });
+    if (fresh.length) {
+      playNewAlertSound();
+      setMsg("🔔 وصل " + fresh.length + " رقم جديد مستني موافقتك!", "ok");
+    }
+  }
+  knownPendingIds = ids;
+}
+/* Poll for new pending entries every 30s while logged in and page visible */
+setInterval(function () {
+  try {
+    if (!accessToken || document.hidden) return;
+    api("/rest/v1/pending_contacts?select=*&order=created_at.asc")
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (rows) {
+        var hadNew = knownPendingIds !== null &&
+          rows.some(function (r) { return knownPendingIds.indexOf(String(r.id)) < 0; });
+        notePendingRows(rows, false);
+        if (hadNew) {
+          pendingRows = rows;
+          updateBadge(rows.length);
+          $("statPending").textContent = rows.length;
+          renderPending();
+        }
+      }).catch(function () {});
+  } catch (e) {}
+}, 30000);
 var contactsCache = [];
 var currentView = "home";
 var VIEW_TITLES = {
@@ -330,6 +392,7 @@ function showApp() {
   loadAll();
 }
 function showLogin() {
+  knownPendingIds = null;
   clearTokens();
   $("loginCard").style.display = "block";
   $("appCard").style.display = "none";
@@ -417,9 +480,9 @@ function loadAll() {
         $("statUpdatedHint").textContent =
           "جهاز على أحدث نسخة" + (maxName ? " (" + maxName + ")" : "");
       } else {
-        $("statUpdated").textContent = "—";
+        $("statUpdated").textContent = "0";
         $("statUpdatedHint").textContent =
-          "شغّل ملف version-counter.sql في Supabase عشان العدّاد يشتغل";
+          "لسه مفيش جهاز فتح النسخة الجديدة (العدّاد شغال)";
       }
     });
   var contactsCount = countRows("contacts").then(function (n) {
@@ -435,6 +498,7 @@ function loadAll() {
       return res.json();
     })
     .then(function (rows) {
+      notePendingRows(rows, knownPendingIds === null);
       pendingRows = rows;
       updateBadge(rows.length);
       $("statPending").textContent = rows.length;

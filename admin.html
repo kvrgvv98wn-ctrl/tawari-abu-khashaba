@@ -49,6 +49,22 @@
   .approve{background:linear-gradient(145deg,#2bc866,var(--wa))}
   .reject{background:linear-gradient(145deg,#d6453d,var(--red))}
   .acts button[disabled]{opacity:.55}
+  .editbtn{width:100%;margin-top:14px;border:2px solid var(--turq);background:#fffdf7;
+    color:var(--turq2);border-radius:16px;padding:13px;font-size:17px;font-weight:900;
+    cursor:pointer;font-family:inherit}
+  .editbtn:active{transform:scale(.98)}
+  .editbtn[disabled]{opacity:.55}
+  .editbox{margin-top:6px;border-top:2px dashed var(--line);padding-top:4px}
+  .editbox label{font-size:15px;margin:12px 2px 6px}
+  .editbox input{padding:13px 14px;font-size:16px}
+  .edithint{color:var(--muted);font-weight:800;font-size:14px;margin-top:12px;text-align:center}
+  .savebtn{width:100%;margin-top:14px;border:0;border-radius:16px;padding:14px;font-size:17px;
+    font-weight:900;color:#fff;cursor:pointer;font-family:inherit;
+    background:linear-gradient(145deg,#17b3cc,var(--turq2))}
+  .savebtn:active{transform:scale(.98)}
+  .savebtn[disabled]{opacity:.55}
+  .cardmsg{margin-top:12px;text-align:center;font-weight:900;min-height:0}
+  .cardmsg.err{color:var(--red)} .cardmsg.ok{color:#137a3a} .cardmsg.warn{color:#9a6206}
   .empty{text-align:center;color:var(--muted);font-weight:800;padding:30px 10px}
   .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
   .toprow .count{font-weight:900;color:var(--brown2);font-size:20px}
@@ -119,6 +135,11 @@
           <div class="num" id="statOpens">…</div>
           <div class="lbl">📱 فتحوا التطبيق</div>
           <div class="hint">عدد الأجهزة المختلفة اللي فتحت التطبيق</div>
+        </div>
+        <div class="card stat">
+          <div class="num" id="statUpdated">…</div>
+          <div class="lbl">⬆️ حدّثوا للنسخة الجديدة</div>
+          <div class="hint" id="statUpdatedHint">عدد الأجهزة اللي فتحت أحدث نسخة</div>
         </div>
         <div class="card stat">
           <div class="num" id="statContacts">…</div>
@@ -270,6 +291,9 @@ function api(path, options, retried) {
       });
     }
     if (res.status === 401 || res.status === 403) {
+      /* حفظ تعديل المستنية ممكن يترفض 403 لو صلاحية update لسه ما اتشغّلتش
+         في Supabase — ده مش معناه الجلسة خلصت، فبنرجّع الرد زي ما هو */
+      if (res.status === 403 && options.keepSessionOn403) return res;
       showLogin();
       throw new Error("auth");
     }
@@ -366,15 +390,37 @@ function switchView(view) {
 
 function loadAll() {
   setMsg("جاري التحميل…");
-  var opens = api("/rest/v1/app_opens?select=device_id&limit=10000")
+  var opens = api("/rest/v1/app_opens?select=device_id,app_version,app_version_name,opened_on&order=opened_on.desc&limit=10000")
     .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
+      if (res.ok) return res.json();
+      // version columns not added yet: fall back to device-only count
+      return api("/rest/v1/app_opens?select=device_id&limit=10000")
+        .then(function (r2) {
+          if (!r2.ok) throw new Error("HTTP " + r2.status);
+          return r2.json();
+        });
     })
     .then(function (rows) {
-      var seen = {};
-      rows.forEach(function (r) { if (r.device_id) seen[r.device_id] = true; });
+      var seen = {}, latest = {}, maxV = 0, maxName = "";
+      rows.forEach(function (r) {
+        if (!r.device_id) return;
+        seen[r.device_id] = true;
+        var v = Number(r.app_version) || 0;
+        if (v > maxV) { maxV = v; maxName = r.app_version_name || ""; }
+        if (v && !(r.device_id in latest)) latest[r.device_id] = v;
+      });
       $("statOpens").textContent = Object.keys(seen).length;
+      if (maxV) {
+        var n = 0;
+        Object.keys(latest).forEach(function (d) { if (latest[d] === maxV) n++; });
+        $("statUpdated").textContent = n;
+        $("statUpdatedHint").textContent =
+          "جهاز على أحدث نسخة" + (maxName ? " (" + maxName + ")" : "");
+      } else {
+        $("statUpdated").textContent = "—";
+        $("statUpdatedHint").textContent =
+          "شغّل ملف version-counter.sql في Supabase عشان العدّاد يشتغل";
+      }
     });
   var contactsCount = countRows("contacts").then(function (n) {
     $("statContacts").textContent = n;
@@ -431,17 +477,112 @@ function renderPending() {
       '<div class="name">' + esc(r.name) + '</div>' +
       '<div class="meta">' + esc(r.profession) + ' — ' + esc(r.area) + '</div>' +
       '<div class="phone">' + esc(r.phone) + '</div>' +
+      '<button type="button" class="editbtn">✏️ تعديل قبل الموافقة</button>' +
+      '<div class="editbox" style="display:none">' +
+        '<label>الاسم</label>' +
+        '<input class="e-name" type="text" value="' + esc(r.name) + '">' +
+        '<label>رقم التليفون</label>' +
+        '<input class="e-phone" type="tel" inputmode="tel" value="' + esc(r.phone) + '">' +
+        '<label>المهنة / القسم</label>' +
+        '<input class="e-profession" type="text" list="professions" value="' + esc(r.profession) + '">' +
+        '<label>المنطقة</label>' +
+        '<input class="e-area" type="text" value="' + esc(r.area) + '">' +
+        '<button type="button" class="savebtn">💾 حفظ التعديل</button>' +
+        '<div class="edithint">عدّل اللي عايزه وبعدين دوس «موافقة» على طول — ' +
+          'الموافقة هتنزّل الرقم بالتعديل. و«حفظ التعديل» بيخليه متسجّل ' +
+          'في المستنية لو هتوافق بعدين.</div>' +
+      '</div>' +
+      '<div class="cardmsg" role="status"></div>' +
       '<div class="acts">' +
         '<button type="button" class="approve">✅ موافقة</button>' +
         '<button type="button" class="reject">❌ رفض</button>' +
       '</div>';
+    card.querySelector(".editbtn").addEventListener("click", function () {
+      var box2 = card.querySelector(".editbox");
+      var open = box2.style.display === "none";
+      box2.style.display = open ? "block" : "none";
+      this.textContent = open ? "✏️ إغلاق التعديل" : "✏️ تعديل قبل الموافقة";
+    });
+    card.querySelector(".savebtn").addEventListener("click", function () {
+      savePendingEdit(r, card, this);
+    });
     card.querySelector(".approve").addEventListener("click", function () { actPending(r, true, card); });
     card.querySelector(".reject").addEventListener("click", function () { actPending(r, false, card); });
     box.appendChild(card);
   });
 }
+/* القيم المعدّلة من خانات الكارت (متعبّية أصلًا بقيم الرقم المستني) */
+function readPendingEdit(card) {
+  return {
+    name: card.querySelector(".e-name").value.trim(),
+    phone: normalizePhone(card.querySelector(".e-phone").value),
+    profession: card.querySelector(".e-profession").value.trim(),
+    area: card.querySelector(".e-area").value.trim()
+  };
+}
+function validPendingEdit(v) {
+  if (!v.name || !v.phone || !v.profession || !v.area) {
+    return "املأ كل الخانات: الاسم والرقم والمهنة والمنطقة.";
+  }
+  if (!validEgyptianPhone(v.phone)) {
+    return "رقم التليفون مش مظبوط، اتأكد منه (مثال: 01012345678).";
+  }
+  return "";
+}
+function cardMsg(card, text, kind) {
+  var m = card.querySelector(".cardmsg");
+  m.className = "cardmsg" + (kind ? " " + kind : "");
+  m.textContent = text || "";
+}
+/* يحدّث بيانات الرقم في الذاكرة وشكل الكارت بعد أي تعديل */
+function applyPendingEdit(r, card, v) {
+  r.name = v.name; r.phone = v.phone; r.profession = v.profession; r.area = v.area;
+  card.querySelector(".name").textContent = v.name;
+  card.querySelector(".meta").textContent = v.profession + " — " + v.area;
+  card.querySelector(".phone").textContent = v.phone;
+  card.querySelector(".e-phone").value = v.phone;
+}
+function savePendingEdit(r, card, btn) {
+  var v = readPendingEdit(card);
+  var problem = validPendingEdit(v);
+  if (problem) { cardMsg(card, problem, "err"); return; }
+  btn.disabled = true;
+  cardMsg(card, "جاري حفظ التعديل…");
+  api("/rest/v1/pending_contacts?id=eq." + encodeURIComponent(r.id), {
+    method: "PATCH",
+    keepSessionOn403: true,
+    headers: {"Content-Type": "application/json", "Prefer": "return=representation"},
+    body: JSON.stringify(v)
+  }).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function (rows) {
+    /* لو صلاحية update لسه ما اتفعّلتش، التعديل بيرجع صفر صفوف */
+    if (!rows || !rows.length) throw new Error("no-rows");
+    applyPendingEdit(r, card, v);
+    cardMsg(card, "اتحفظ التعديل ✅ دوس موافقة لما تجهز.", "ok");
+  }).catch(function (e) {
+    if (e.message === "auth") return;
+    /* التعديل يفضل موجود في الكارت، والموافقة هتاخده زي ما هو */
+    applyPendingEdit(r, card, v);
+    cardMsg(card, "التعديل موجود هنا ✅ دوس «موافقة» وهينزل بيه. " +
+      "(الحفظ في المستنية محتاج تشغيل ملف pending-edit-update.sql مرة واحدة في Supabase.)", "warn");
+  }).then(function () { btn.disabled = false; });
+}
 function actPending(r, approve, card) {
-  card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+  /* الموافقة بتاخد القيم المعدّلة من الخانات، مش القيم الأصلية */
+  var v = approve ? readPendingEdit(card) : null;
+  if (approve) {
+    var problem = validPendingEdit(v);
+    if (problem) {
+      card.querySelector(".editbox").style.display = "block";
+      card.querySelector(".editbtn").textContent = "✏️ إغلاق التعديل";
+      cardMsg(card, problem, "err");
+      return;
+    }
+    applyPendingEdit(r, card, v);
+  }
+  card.querySelectorAll("button, input").forEach(function (b) { b.disabled = true; });
   var del = function () {
     return api("/rest/v1/pending_contacts?id=eq." + encodeURIComponent(r.id),
       {method: "DELETE", headers: {"Prefer": "return=minimal"}});
@@ -450,8 +591,7 @@ function actPending(r, approve, card) {
     ? api("/rest/v1/contacts", {
         method: "POST",
         headers: {"Content-Type": "application/json", "Prefer": "return=minimal"},
-        body: JSON.stringify({name: r.name, phone: r.phone,
-                              profession: r.profession, area: r.area})
+        body: JSON.stringify(v)
       }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return del();
@@ -464,7 +604,7 @@ function actPending(r, approve, card) {
   }).catch(function (e) {
     if (e.message === "auth") return;
     setMsg("حصلت مشكلة، حاول تاني.", "err");
-    card.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+    card.querySelectorAll("button, input").forEach(function (b) { b.disabled = false; });
   });
 }
 

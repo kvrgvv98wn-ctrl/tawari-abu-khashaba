@@ -519,6 +519,7 @@
   </div>
 
   <div id="listView" style="display:none">
+    <div class="subcats" id="subcats" style="display:none"></div>
     <div class="count" id="count"></div>
     <div id="list"></div>
   </div>
@@ -1008,13 +1009,14 @@ function applyNav(st) {
   var curY = window.scrollY || window.pageYOffset || 0;
   if (prevScreen === "home" && st && st.screen === "list") homeScrollY = curY;
   navState = (st && st.screen) ? st : { screen: "home" };
-  filterArea = "الكل"; filterJob = null; // no sub-filters: numbers show directly
+  filterArea = "الكل"; // no city filters anywhere
+  filterJob = (navState.screen === "list" && navState.tile === "دكاترة")
+    ? (navState.job || null) : null; // specialty filter: doctors only
   if (document.activeElement && document.activeElement.blur) {
     document.activeElement.blur();
   }
   if (navState.screen === "list") {
     view = "list"; filterTile = navState.tile || null;
-    filterJob = null;
     document.getElementById("search").value = "";
     render();
     restoreScroll(curY); // stay where the user tapped, do not jump to top
@@ -1068,10 +1070,10 @@ function renderGrid(list) {
 function renderSubcats(list) {
   var sub = document.getElementById("subcats");
   sub.innerHTML = "";
-  if (!filterTile || filterTile === "الكل") { sub.style.display = "none"; return; }
+  if (filterTile !== "دكاترة") { sub.style.display = "none"; return; } // specialties: doctors only
   var jobCounts = {};
   list.forEach(function (c) {
-    if (tileOf(jobOf(c)) === filterTile && matchesArea(c, filterArea)) {
+    if (tileOf(jobOf(c)) === filterTile) {
       jobCounts[jobOf(c)] = (jobCounts[jobOf(c)] || 0) + 1;
     }
   });
@@ -1087,13 +1089,13 @@ function renderSubcats(list) {
     b.onclick = fn;
     sub.appendChild(b);
   };
-  mk("كل " + filterTile, total, !filterJob, function () {
+  mk("كل الدكاترة", total, !filterJob, function () {
       var st = { screen: "list", tile: filterTile, job: null, area: filterArea };
       pushNav(st); applyNav(st);
     });
   jobs.sort(function (a, b) { return jobCounts[b] - jobCounts[a] || a.localeCompare(b, "ar"); })
     .forEach(function (j) {
-      mk(j, jobCounts[j], filterJob === j, function () {
+      mk(j.replace(/^عيادات وأطباء\s*-\s*/, ""), jobCounts[j], filterJob === j, function () {
         var st = { screen: "list", tile: filterTile,
                    job: (filterJob === j) ? null : j, area: filterArea };
         pushNav(st); applyNav(st);
@@ -1215,6 +1217,8 @@ function render() {
   var fc = document.getElementById("favCount"), rc = document.getElementById("recentCount");
   if (fc) fc.textContent = loadFavs().length;
   if (rc) rc.textContent = loadRecent().length;
+  if (inList && !searching) { renderSubcats(list); }
+  else { var _sub = document.getElementById("subcats"); if (_sub) _sub.style.display = "none"; }
   if (!inList) { renderGrid(list); return; }
   var base = list.filter(function (c) {
     if (searching) {
@@ -1223,7 +1227,7 @@ function render() {
     if (filterTile === "__fav") return isFav(c);
     if (filterTile === "__recent") return false; // built from recent list below
     if (filterTile && filterTile !== "الكل" && tileOf(jobOf(c)) !== filterTile) return false;
-    if (filterJob && jobOf(c) !== filterJob) return false;
+    if (filterTile === "دكاترة" && filterJob && jobOf(c) !== filterJob) return false;
     return true;
   });
   if (!searching && filterTile === "__recent") {

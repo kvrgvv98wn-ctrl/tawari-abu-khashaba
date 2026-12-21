@@ -454,6 +454,13 @@
   #thanksOverlay .tstart{width:100%;margin-top:26px;border:0;border-radius:999px;padding:15px;
     font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;color:#042f2e;background:#14b8a6}
   #thanksOverlay .tsalah{color:#94a3b8;font-size:14px;font-weight:800;margin-top:16px}
+
+  /* bottom navigation */
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(2,6,23,.96);border-top:1px solid #1e293b;backdrop-filter:blur(10px)}
+  .bottomnav button{border:0;background:transparent;color:#cbd5e1;font-family:inherit;font-size:13px;font-weight:700;padding:6px 2px;border-radius:14px;cursor:pointer;line-height:1.25}
+  .bottomnav button .bic{display:block;font-size:21px;line-height:1.15}
+  .bottomnav button.active{color:#2dd4bf;background:#0f2e2b}
 </style>
 <link rel="apple-touch-icon" href="image.png">
 <link rel="icon" type="image/png" href="image.png">
@@ -567,6 +574,12 @@
     </section>
   </div>
 </main>
+<nav class="bottomnav" aria-label="التنقل">
+  <button type="button" id="navHome" class="active"><span class="bic">🏠</span>الرئيسية</button>
+  <button type="button" id="navFav"><span class="bic">⭐</span>المفضلة</button>
+  <button type="button" id="navRecent"><span class="bic">🕐</span>الأخيرة</button>
+  <button type="button" id="navAdd"><span class="bic">➕</span>ضيف رقم</button>
+</nav>
 <div id="updateBar" role="alert">
   <div class="ut">في <span class="gold">تحديث جديد</span> للتطبيق</div>
   <div class="um" id="updateMsg"></div>
@@ -1298,6 +1311,12 @@ document.getElementById("list").addEventListener("click", function (e) {
                  t.getAttribute("data-area"), t.getAttribute("data-phone"));
   }
 });
+
+function setNavActive(id){["navHome","navFav","navRecent","navAdd"].forEach(function(x){var e=document.getElementById(x);if(e)e.classList.toggle("active",x===id);});}
+document.getElementById("navHome").onclick=function(){setNavActive("navHome");var st={screen:"home"};pushNav(st);applyNav(st);window.scrollTo({top:0,behavior:"smooth"});};
+document.getElementById("navFav").onclick=function(){setNavActive("navFav");openTile("__fav");};
+document.getElementById("navRecent").onclick=function(){setNavActive("navRecent");openTile("__recent");};
+document.getElementById("navAdd").onclick=function(){setNavActive("navAdd");var st={screen:"add",area:filterArea};pushNav(st);applyNav(st);};
 document.getElementById("favBtn").onclick = function () { openTile("__fav"); };
 document.getElementById("recentBtn").onclick = function () { openTile("__recent"); };
 document.getElementById("search").addEventListener("input", function () {

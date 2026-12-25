@@ -232,14 +232,15 @@ h1{font-size:46px;letter-spacing:0}
 .charttitle{font-size:24px;font-weight:900}
 .chartsub{color:var(--muted);font-weight:800;font-size:15px}
 .seg{display:flex;background:rgba(3,30,39,.8);border:1.5px solid rgba(94,234,212,.35);border-radius:999px;padding:4px}
-.seg span{padding:7px 16px;border-radius:999px;font-weight:900;color:var(--muted);font-size:15px}
-.seg span.on{background:linear-gradient(180deg,#ffd873,var(--gold) 60%,var(--gold2));color:#3a2703}
+.seg span,.seg button{padding:7px 16px;border-radius:999px;font-weight:900;color:var(--muted);font-size:15px;background:none;border:0;font-family:inherit;cursor:pointer}
+.seg span.on,.seg button.on{background:linear-gradient(180deg,#ffd873,var(--gold) 60%,var(--gold2));color:#3a2703}
 #activityChart{width:100%;height:190px;display:block;margin-top:8px}
 .chartfoot{display:flex;gap:8px;border-top:1px solid rgba(94,234,212,.25);padding-top:12px;margin-top:4px}
 .chartfoot>div{flex:1;text-align:center}
-.chartfoot .v{font-size:21px;font-weight:900;color:#fff}
+.chartfoot .v{font-size:19px;font-weight:900;color:#fff;white-space:nowrap}
 .chartfoot .k{color:var(--muted);font-weight:800;font-size:13px}
 .chartfoot .up{color:#4be38a}
+.chartfoot .down{color:#ff8a7a}
 .homereq{padding:20px 18px 12px}
 .homereqhead{display:flex;align-items:center;gap:12px}
 .homereqhead .grow{flex:1}
@@ -275,14 +276,14 @@ nav.bottomnav button.addtab.active{color:#3a2703}
 .homereqhead .s{white-space:nowrap;font-size:13px}
 .greetrow .dateline{white-space:nowrap;font-size:14px}
 .greetrow .welcome{white-space:nowrap;font-size:31px}
-.chartfoot .k{white-space:nowrap}
+.chartfoot .k{font-size:12px;line-height:1.35}
 html,body{overflow-x:hidden}
 .greetrow>div:first-child{min-width:0}
 .greetrow .welcome{font-size:27px}
 .greetrow .dateline{font-size:12.5px}
 .todaypill{padding:8px 12px;font-size:14px}
 .charttitle{font-size:18px}
-.seg span{padding:6px 11px;font-size:14px}
+.seg span,.seg button{padding:6px 11px;font-size:14px}
 .homereqhead{gap:8px}
 .homereqhead .clock{width:44px;height:44px;font-size:22px;border-radius:13px}
 .homereqhead .t{font-size:16.5px}
@@ -413,7 +414,7 @@ h1,.sub,.sub2{white-space:nowrap}
             <div class="hint" id="statUpdatedHint">عدد الأجهزة اللي فتحت أحدث نسخة</div>
           </div>
         </div>
-      </div><button type="button" class="homedup" id="homeDupBtn">🧹 فحص وحذف الأرقام المكررة</button><div class="card chartcard"><div class="charthead"><div><div class="charttitle">نشاط فتح التطبيق</div><div class="chartsub">آخر ٧ أيام</div></div><div class="seg"><span class="on">أسبوعي</span><span>شهري</span></div></div><svg id="activityChart" viewBox="0 0 520 210" preserveAspectRatio="none" role="img" aria-label="رسم نشاط آخر سبعة أيام"></svg><div class="chartfoot"><div><div class="v" id="chartTotal">…</div><div class="k">إجمالي النشاط</div></div><div><div class="v" id="chartBest">…</div><div class="k">أعلى يوم</div></div><div><div class="v up" id="chartDelta">…</div><div class="k">مقارنة بالأسبوع الماضي</div></div></div></div><div class="card homereq" id="homeReqCard" style="display:none"><div class="homereqhead"><div class="clock">🕐</div><div class="grow"><div class="t">طلبات بانتظار الموافقة <span class="countchip" id="homeReqCount">0</span></div><div class="s">راجع الطلبات وقم بالموافقة عليها</div></div><button type="button" class="btn" id="homeApproveAllBtn">＋ إضافة الكل</button></div><div id="homeReqList"></div><button type="button" class="viewall" id="homeViewAllBtn">عرض جميع الطلبات ‹</button></div>    </div>
+      </div><button type="button" class="homedup" id="homeDupBtn">🧹 فحص وحذف الأرقام المكررة</button><div class="card chartcard"><div class="charthead"><div><div class="charttitle">نشاط فتح التطبيق</div><div class="chartsub" id="chartSub">آخر ٧ أيام</div></div><div class="seg"><button type="button" class="on" data-mode="week" aria-pressed="true">أسبوعي</button><button type="button" data-mode="month" aria-pressed="false">شهري</button></div></div><svg id="activityChart" viewBox="0 0 520 210" preserveAspectRatio="none" role="img" aria-label="رسم نشاط آخر سبعة أيام"></svg><div class="chartfoot"><div><div class="v" id="chartTotal">…</div><div class="k">إجمالي النشاط</div></div><div><div class="v" id="chartBest">…</div><div class="k">أعلى يوم</div></div><div><div class="v up" id="chartDelta">…</div><div class="k" id="chartDeltaLabel">مقارنة بالأسبوع الماضي</div></div></div></div><div class="card homereq" id="homeReqCard" style="display:none"><div class="homereqhead"><div class="clock">🕐</div><div class="grow"><div class="t">طلبات بانتظار الموافقة <span class="countchip" id="homeReqCount">0</span></div><div class="s">راجع الطلبات وقم بالموافقة عليها</div></div><button type="button" class="btn" id="homeApproveAllBtn">＋ إضافة الكل</button></div><div id="homeReqList"></div><button type="button" class="viewall" id="homeViewAllBtn">عرض جميع الطلبات ‹</button></div>    </div>
 
     <!-- المستنية -->
     <div id="view-pending" class="view" style="display:none">
@@ -1384,46 +1385,87 @@ if (accessToken) showApp();
   var hd=$("homeDupBtn"); if(hd) hd.addEventListener("click",function(){ switchView("directory"); var c=$("dupCard"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); });
   var ha=$("homeApproveAllBtn"); if(ha) ha.addEventListener("click",function(){ var b=$("approveAllBtn"); if(b) b.click(); });
 })();
+var activityRows=null, activityMode="week", activitySel=null;
 function renderActivity(rows){
+  if(rows) activityRows=rows;
+  rows=activityRows||[];
   var svg=$("activityChart"); if(!svg) return;
+  var n=(activityMode==="month")?30:7;
+  if(activitySel===null||activitySel>=n) activitySel=n-1; /* default: today */
   var days=[],counts=[],labels=[];
   var dayNames=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-  for(var i=6;i>=0;i--){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i);
-    days.push(d); counts.push(0); labels.push(dayNames[d.getDay()]); }
+  for(var i=n-1;i>=0;i--){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i);
+    days.push(d); counts.push(0);
+    labels.push(activityMode==="month" ? (d.getDate()+"/"+(d.getMonth()+1)) : dayNames[d.getDay()]); }
   var prev=0;
-  (rows||[]).forEach(function(r){
+  rows.forEach(function(r){
     if(!r.opened_on) return;
     var t=new Date(String(r.opened_on).slice(0,10)+"T00:00:00"); if(isNaN(t)) return;
-    for(var i=0;i<7;i++){ if(t.getTime()===days[i].getTime()){ counts[i]++; return; } }
-    var start=days[0].getTime()-7*864e5;
+    for(var i=0;i<n;i++){ if(t.getTime()===days[i].getTime()){ counts[i]++; return; } }
+    var start=days[0].getTime()-n*864e5;
     if(t.getTime()>=start && t.getTime()<days[0].getTime()) prev++;
   });
   var total=counts.reduce(function(a,b){return a+b;},0);
   var best=Math.max.apply(null,counts.concat([0]));
   var bestIdx=counts.indexOf(best);
+  var bestLabel=(activityMode==="month")
+    ? (dayNames[days[bestIdx].getDay()]+" "+labels[bestIdx]) : labels[bestIdx];
   $("chartTotal").textContent=total.toLocaleString("en-US");
-  $("chartBest").textContent=best.toLocaleString("en-US")+" • "+labels[bestIdx];
-  $("chartDelta").textContent=prev?(((total-prev)>=0?"↑ +":"↓ ")+Math.round((total-prev)/prev*100)+"%"):"—";
+  $("chartBest").textContent=best.toLocaleString("en-US")+" • "+bestLabel;
+  var deltaEl=$("chartDelta");
+  if(prev){ var pct=Math.round((total-prev)/prev*100);
+    deltaEl.textContent=(pct>=0?"↑ ":"↓ ")+Math.abs(pct)+"%";
+    deltaEl.className="v "+(pct>=0?"up":"down");
+  } else { deltaEl.textContent="—"; deltaEl.className="v"; }
+  var sub=$("chartSub"); if(sub) sub.textContent=(activityMode==="month")?"آخر ٣٠ يوم":"آخر ٧ أيام";
+  var dl=$("chartDeltaLabel"); if(dl) dl.textContent=(activityMode==="month")?"مقارنة بالشهر الماضي":"مقارنة بالأسبوع الماضي";
+  svg.setAttribute("aria-label",(activityMode==="month")?"رسم نشاط آخر ثلاثين يوم":"رسم نشاط آخر سبعة أيام");
+  document.querySelectorAll(".seg button[data-mode]").forEach(function(b){
+    var on=b.getAttribute("data-mode")===activityMode;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
   var W=520,H=210,padL=44,padR=18,padT=34,padB=34;
   var max=Math.max(best,1)*1.15;
-  function X(i){ return W-padR-(W-padL-padR)*i/6; } /* RTL: oldest right */
+  function X(i){ return W-padR-(W-padL-padR)*i/(n-1); } /* RTL: oldest right, today left */
   function Y(v){ return padT+(H-padT-padB)*(1-v/max); }
   var pts=counts.map(function(v,i){ return [X(i),Y(v)]; });
   var line=pts.map(function(p,i){ return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1); }).join(" ");
-  var area=line+" L"+pts[6][0].toFixed(1)+" "+(H-padB)+" L"+pts[0][0].toFixed(1)+" "+(H-padB)+" Z";
+  var area=line+" L"+pts[n-1][0].toFixed(1)+" "+(H-padB)+" L"+pts[0][0].toFixed(1)+" "+(H-padB)+" Z";
   var grid="";
   for(var g=0;g<=4;g++){ var gv=max*g/4, gy=Y(gv);
     grid+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+gy+'" y2="'+gy+'" stroke="rgba(148,210,218,.18)" stroke-dasharray="4 5"/>'
       +'<text x="'+(padL-8)+'" y="'+(gy+5)+'" fill="#a9c6cc" font-size="14" font-weight="700" text-anchor="end">'+Math.round(gv)+'</text>'; }
-  var dots=pts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#ffd873" stroke="#7a540a" stroke-width="2"/>'; }).join("");
-  var labs=labels.map(function(l,i){ return '<text x="'+X(i)+'" y="'+(H-8)+'" fill="'+(i===bestIdx?"#f2c14e":"#a9c6cc")+'" font-size="15" font-weight="800" text-anchor="middle">'+l+'</text>'; }).join("");
-  var bx=pts[bestIdx][0], by=pts[bestIdx][1];
-  var tip='<g><rect x="'+(bx-42)+'" y="'+Math.max(2,by-58)+'" width="84" height="46" rx="12" fill="rgba(3,32,42,.95)" stroke="rgba(242,193,78,.7)"/>'
-    +'<text x="'+bx+'" y="'+(Math.max(2,by-58)+22)+'" fill="#fff" font-size="19" font-weight="900" text-anchor="middle">'+best+'</text>'
-    +'<text x="'+bx+'" y="'+(Math.max(2,by-58)+40)+'" fill="#f2c14e" font-size="13" font-weight="800" text-anchor="middle">فتحة</text></g>';
+  var dots=pts.map(function(p,i){
+    var today=(i===n-1), sel=(i===activitySel);
+    return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(sel?7:(today?6.5:(n>7?3.5:5)))+'" fill="'+(sel?"#fff":"#ffd873")+'" stroke="'+(today?"#fff":"#7a540a")+'" stroke-width="'+(today?2.5:2)+'"/>';
+  }).join("");
+  var hits=pts.map(function(p,i){
+    return '<circle class="chartHit" data-i="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="transparent" style="cursor:pointer"><title>'+labels[i]+': '+counts[i]+'</title></circle>';
+  }).join("");
+  var labs=labels.map(function(l,i){
+    if(n>7 && i%5!==0 && i!==n-1) return "";
+    var today=(i===n-1);
+    var text=l;
+    var anchor=(i===0)?"start":((i===n-1)?"end":"middle");
+    return '<text x="'+X(i)+'" y="'+(H-8)+'" fill="'+(today?"#ffd873":(i===bestIdx?"#f2c14e":"#a9c6cc"))+'" font-size="'+(n>7?13:13.5)+'" font-weight="'+(today?900:800)+'" text-anchor="'+anchor+'">'+text+'</text>';
+  }).join("");
+  var sel=activitySel, bx=Math.max(52,Math.min(W-52,pts[sel][0])), by=pts[sel][1];
+  var tipTop=Math.max(2,by-58);
+  var tipLabel=(sel===n-1)?"فتحة • اليوم":(activityMode==="month"?(dayNames[days[sel].getDay()]+" "+labels[sel]):labels[sel]);
+  var tip='<g><rect x="'+(bx-52)+'" y="'+tipTop+'" width="104" height="46" rx="12" fill="rgba(3,32,42,.95)" stroke="rgba(242,193,78,.7)"/>'
+    +'<text x="'+bx+'" y="'+(tipTop+22)+'" fill="#fff" font-size="19" font-weight="900" text-anchor="middle">'+counts[sel]+'</text>'
+    +'<text x="'+bx+'" y="'+(tipTop+40)+'" fill="#f2c14e" font-size="13" font-weight="800" text-anchor="middle">'+tipLabel+'</text></g>';
   svg.innerHTML='<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(242,193,78,.45)"/><stop offset="1" stop-color="rgba(20,184,166,.05)"/></linearGradient></defs>'
-    +grid+'<path d="'+area+'" fill="url(#ag)"/><path d="'+line+'" fill="none" stroke="#ffd873" stroke-width="3.5" stroke-linecap="round"/>'+dots+labs+tip;
+    +grid+'<path d="'+area+'" fill="url(#ag)"/><path d="'+line+'" fill="none" stroke="#ffd873" stroke-width="3.5" stroke-linecap="round"/>'+dots+labs+tip+hits;
+  svg.querySelectorAll(".chartHit").forEach(function(c){
+    c.addEventListener("click",function(){ activitySel=Number(c.getAttribute("data-i")); renderActivity(); });
+  });
 }
+document.querySelectorAll(".seg button[data-mode]").forEach(function(b){
+  b.addEventListener("click",function(){
+    activityMode=b.getAttribute("data-mode"); activitySel=null; renderActivity();
+  });
+});
 function renderHomeRequests(){
   var card=$("homeReqCard"); if(!card) return;
   card.style.display=pendingRows.length?"block":"none";

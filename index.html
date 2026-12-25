@@ -480,12 +480,6 @@
   .emg .amb{background:linear-gradient(165deg,#ef4444,#b91c1c)}
   .emg .police{background:linear-gradient(165deg,#2563eb,#1e3a8a)}
   .emg .fire{background:linear-gradient(165deg,#f97316,#c2410c)}
-  .govbar{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:20px;
-    background:linear-gradient(165deg,var(--card),var(--card2));border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
-  .govbar .glbl{font-size:17px;font-weight:900;color:#f3d27a;white-space:nowrap}
-  .govbar select{flex:1;min-width:0;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);
-    background:#020617;color:#fff;font-size:17px;font-weight:900;outline:none}
-  .govbar .gcount{font-size:13.5px;font-weight:900;color:var(--muted);white-space:nowrap}
   .tile,.govtile,.quickbtn,.areachip{border:1.5px solid var(--line);border-radius:20px;
     background:linear-gradient(165deg,#0b1530,#101d3d)}
   .tile .tic,.tile:nth-child(even) .tic{background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.45);box-shadow:none}
@@ -542,11 +536,6 @@
       <span class="num">180</span><span class="lbl">مطافي</span>
     </a>
   </div>
-  <div class="govbar">
-    <span class="glbl">🇪🇬 المحافظة</span>
-    <select id="govSelect" aria-label="اختيار المحافظة"></select>
-    <span class="gcount" id="govCount"></span>
-  </div>
 </header>
 <main>
   <div class="contactnote">عايز تضيف رقمك؟ املا النموذج اللي تحت، أو تواصل مع المطوّر<span class="devbtns"><a class="devwa" href="https://wa.me/353851216644" aria-label="واتساب محمد مسعود"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>واتساب</a><a class="devfb" href="https://www.facebook.com/share/1AGnHDddQd/?mibextid=wwXIfr" aria-label="فيسبوك محمد مسعود"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7z"/></svg>فيسبوك</a></span></div>
@@ -582,10 +571,8 @@
       <select id="addJob"></select>
       <label for="addJobText">مهنة تانية (اختياري)</label>
       <input id="addJobText" type="text" placeholder="اكتب المهنة لو مش موجودة فوق">
-      <label for="addGov">المحافظة</label>
-      <select id="addGov"></select>
       <label for="addArea">المنطقة / المدينة</label>
-      <input id="addArea" type="text" placeholder="المدينة أو المنطقة…">
+      <input id="addArea" type="text" placeholder="رشيد، أبو خشبة، مطوبس، إسكندرية…">
       <button type="button" class="sendbtn" id="addSendBtn">إرسال للمراجعة</button>
       <div class="amsg" id="addMsg" role="status"></div>
     </section>
@@ -639,6 +626,7 @@
   </div>
 </div>
 <script>
+try { localStorage.removeItem("khadamati_governorate_v1"); } catch (e) {}
 var SUPABASE_URL = "https://qbeekhthzyiqctoplyzm.supabase.co";
 var SUPABASE_KEY = "sb_publishable_Byb8ueuEAHcEwEOLxnj26w_c2-SPTIE";
 var CACHE_KEY = "tawari_contacts_cache_v2";
@@ -1090,91 +1078,6 @@ function openTile(name) {
   applyNav(st);
 }
 
-/* ===== v3.0: all Egypt — 27 governorates ===== */
-var GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","الدقهلية","البحر الأحمر","البحيرة",
-  "الفيوم","الغربية","الإسماعيلية","المنوفية","المنيا","القليوبية","الوادي الجديد",
-  "السويس","أسوان","أسيوط","بني سويف","بورسعيد","دمياط","الشرقية","جنوب سيناء",
-  "كفر الشيخ","مطروح","الأقصر","قنا","شمال سيناء","سوهاج"];
-/* existing local areas -> their governorate (no number is deleted) */
-var AREA_GOV = { "رشيد":"البحيرة","أبو خشبة":"البحيرة","الجزيرة الخضراء":"البحيرة",
-  "البرج":"البحيرة","السكري":"البحيرة","خان الجني":"البحيرة","مطوبس":"كفر الشيخ",
-  "كفر الشيخ":"كفر الشيخ","الإسكندرية":"الإسكندرية" };
-/* capital / well-known city names that imply a governorate (normalised) */
-var GOV_ALIASES = [
-  ["القاهرة",["القاهره","مدينه نصر","مصر الجديده","حلوان","شبرا","المعادي","التجمع","الزمالك","وسط البلد","عين شمس","المطريه","السلام","المرج","الزيتون","حدائق القبه","الساحل","روض الفرج","بولاق","الدرب الاحمر","الجماليه","الخليفه","السيده زينب","مصر القديمه","المنيل","البساتين","دار السلام","طره","التبين","مايو","بدر","الشروق","العاصمه الاداريه"]],
-  ["الجيزة",["الجيزه","الدقي","المهندسين","العجوزه","امبابه","بولاق الدكرور","الهرم","فيصل","اكتوبر","الشيخ زايد","الوراق","اوسيم","كرداسه","ابو النمرس","الحوامديه","البدرشين","العياط","الصف","اطفيح","الواحات البحريه","منشاه القناطر"]],
-  ["الإسكندرية",["الاسكندريه","اسكندريه"]],
-  ["الدقهلية",["الدقهليه","المنصوره","طلخا","ميت غمر","دكرنس","اجا","منيه النصر","السنبلاوين","بلقاس","شربين","المنزله","المطريه دقهليه","نبروه","تمي الامديد","بني عبيد","الجماليه دقهليه","جمصه"]],
-  ["البحر الأحمر",["البحر الاحمر","الغردقه","سفاجا","القصير","مرسي علم","راس غارب","حلايب","شلاتين"]],
-  ["البحيرة",["البحيره","دمنهور","كفر الدوار","رشيد","ادكو","ابو حمص","ابو المطامير","الدلنجات","كوم حماده","بدر بحيره","ايتاي البارود","حوش عيسي","شبراخيت","الرحمانيه","المحموديه","النوباريه","وادي النطرون"]],
-  ["الفيوم",["الفيوم","سنورس","اطسا","ابشواي","يوسف الصديق","طاميه"]],
-  ["الغربية",["الغربيه","طنطا","المحله الكبري","كفر الزيات","زفتي","السنطه","قطور","بسيون","سمنود"]],
-  ["الإسماعيلية",["الاسماعيليه","فايد","القنطره","التل الكبير","ابو صوير","القصاصين"]],
-  ["المنوفية",["المنوفيه","شبين الكوم","منوف","اشمون","الباجور","قويسنا","بركه السبع","تلا","الشهداء","سرس الليان","مدينه السادات"]],
-  ["المنيا",["المنيا","ملوي","سمالوط","مغاغه","بني مزار","ابو قرقاص","دير مواس","مطاي","العدوه"]],
-  ["القليوبية",["القليوبيه","بنها","شبرا الخيمه","قليوب","القناطر الخيريه","الخانكه","كفر شكر","طوخ","قها","الخصوص","العبور","شبين القناطر"]],
-  ["الوادي الجديد",["الوادي الجديد","الخارجه","الداخله","الفرافره","باريس واحات","بلاط"]],
-  ["السويس",["السويس","عتاقه","الاربعين","فيصل سويس","الجناين"]],
-  ["أسوان",["اسوان","كوم امبو","ادفو","دراو","نصر النوبه","ابو سمبل","كلابشه"]],
-  ["أسيوط",["اسيوط","ديروط","منفلوط","القوصيه","ابنوب","ابو تيج","صدفا","الغنايم","ساحل سليم","البداري","الفتح"]],
-  ["بني سويف",["بني سويف","الواسطي","ناصر بني سويف","اهناسيا","ببا","الفشن","سمسطا"]],
-  ["بورسعيد",["بورسعيد","بور فؤاد"]],
-  ["دمياط",["دمياط","دمياط الجديده","راس البر","فارسكور","الزرقا","كفر سعد","ميت ابو غالب","عزبه البرج"]],
-  ["الشرقية",["الشرقيه","الزقازيق","العاشر من رمضان","منيا القمح","بلبيس","ههيا","ابو كبير","فاقوس","الحسينيه","ديرب نجم","الابراهيميه شرقيه","كفر صقر","اولاد صقر","مشتول السوق","القنايات","القرين","صان الحجر"]],
-  ["جنوب سيناء",["جنوب سيناء","شرم الشيخ","دهب","نويبع","طابا","سانت كاترين","طور سيناء","راس سدر","ابو زنيمه","ابو رديس"]],
-  ["كفر الشيخ",["كفر الشيخ","دسوق","فوه","مطوبس","بلطيم","الحامول","بيلا","سيدي سالم","قلين","الرياض كفر","برج البرلس"]],
-  ["مطروح",["مطروح","مرسي مطروح","العلمين","الحمام مطروح","الضبعه","سيوه","النجيله","براني","السلوم"]],
-  ["الأقصر",["الاقصر","ارمنت","اسنا","القرنه","البياضيه","الطود","الزينيه"]],
-  ["قنا",["قنا","نجع حمادي","دشنا","قوص","قفط","ابو تشت","فرشوط","الوقف","نقاده"]],
-  ["شمال سيناء",["شمال سيناء","العريش","بئر العبد","الشيخ زويد","رفح","الحسنه","نخل"]],
-  ["سوهاج",["سوهاج","اخميم","جرجا","طهطا","البلينا","المراغه","المنشاه","دار السلام سوهاج","جهينه","ساقلته","طما","العسيرات"]]
-];
-var GOV_KEY = "khadamati_governorate_v1";
-var filterGov = "مصر كلها";
-try { var _g = localStorage.getItem(GOV_KEY); if (_g) filterGov = _g; } catch (e) {}
-function govOf(c) {
-  var areas = areaGroups(c);
-  for (var i = 0; i < areas.length; i++) {
-    if (areas[i] === "مصر كلها") return "مصر كلها";
-    if (AREA_GOV[areas[i]]) return AREA_GOV[areas[i]];
-  }
-  var text = normArea(String((c && c.area) || ""));
-  if (text) {
-    for (var g = 0; g < GOV_ALIASES.length; g++) {
-      var aliases = GOV_ALIASES[g][1];
-      for (var a = 0; a < aliases.length; a++) {
-        if (aliasIn(text, aliases[a])) return GOV_ALIASES[g][0];
-      }
-    }
-  }
-  return "مصر كلها"; // unknown/nationwide numbers stay visible everywhere
-}
-function matchesGov(c) {
-  if (!filterGov || filterGov === "مصر كلها") return true;
-  var g = govOf(c);
-  return g === filterGov || g === "مصر كلها"; // nationwide numbers serve every governorate
-}
-function govFiltered(list) { return list.filter(matchesGov); }
-function renderGovBar() {
-  var sel = document.getElementById("govSelect");
-  if (!sel) return;
-  if (!sel.options.length) {
-    ["مصر كلها"].concat(GOVERNORATES).forEach(function (g) {
-      var o = document.createElement("option");
-      o.value = g; o.textContent = g === "مصر كلها" ? "مصر كلها 🇪🇬" : g;
-      sel.appendChild(o);
-    });
-    sel.addEventListener("change", function () {
-      filterGov = sel.value;
-      try { localStorage.setItem(GOV_KEY, filterGov); } catch (e) {}
-      render();
-    });
-  }
-  if (sel.value !== filterGov) sel.value = filterGov;
-  var n = govFiltered(contacts).length;
-  var el = document.getElementById("govCount");
-  if (el) el.textContent = n + " رقم";
-}
 function renderGrid(list) {
   var counts = tileCounts(list);
   var box = document.getElementById("grid");
@@ -1351,18 +1254,15 @@ function render() {
   var fc = document.getElementById("favCount"), rc = document.getElementById("recentCount");
   if (fc) fc.textContent = loadFavs().length;
   if (rc) rc.textContent = loadRecent().length;
-  if (inList && !searching) { renderSubcats(govFiltered(list)); }
+  if (inList && !searching) { renderSubcats(list); }
   else { var _sub = document.getElementById("subcats"); if (_sub) _sub.style.display = "none"; }
-  renderGovBar();
-  if (!inList) { renderGrid(govFiltered(list)); return; }
+  if (!inList) { renderGrid(list); return; }
   var base = list.filter(function (c) {
     if (searching) {
-      return matchesGov(c) &&
-        norm(c.name + " " + c.job + " " + c.area + " " + c.phone).indexOf(q) >= 0;
+      return         norm(c.name + " " + c.job + " " + c.area + " " + c.phone).indexOf(q) >= 0;
     }
     if (filterTile === "__fav") return isFav(c);
     if (filterTile === "__recent") return false; // built from recent list below
-    if (!matchesGov(c)) return false;
     if (filterTile && filterTile !== "الكل" && tileOf(jobOf(c)) !== filterTile) return false;
     if (filterTile === "دكاترة" && filterJob && jobOf(c) !== filterJob) return false;
     return true;
@@ -1486,12 +1386,6 @@ window.addEventListener("offline", function () {
 /* ---------- Add number: pending review, Mohamed approves first ---------- */
 (function () {
   var sel = document.getElementById("addJob");
-  var gsel = document.getElementById("addGov");
-  if (gsel) GOVERNORATES.forEach(function (g) {
-    var o = document.createElement("option");
-    o.value = g; o.textContent = g;
-    gsel.appendChild(o);
-  });
   TILES.forEach(function (t) {
     if (t.name === "أرقام حكومية مهمة" || t.name === "شكاوى واقتراحات") return;
     var o = document.createElement("option");
@@ -1514,8 +1408,6 @@ window.addEventListener("offline", function () {
     var phone = cleanPhone(document.getElementById("addPhone").value);
     var job = document.getElementById("addJobText").value.trim() || sel.value;
     var area = document.getElementById("addArea").value.trim();
-    var gov = gsel ? gsel.value : "";
-    if (gov && area.indexOf(gov) < 0) area = area + "، " + gov;
     function fail(text) { msg.className = "amsg err"; msg.textContent = text; }
     if (name.length < 2) { fail("اكتب الاسم الأول."); return; }
     if (!validPhone(phone)) { fail("اكتب رقم مصري صح، زي 01012345678."); return; }
@@ -1678,8 +1570,8 @@ document.getElementById("complaintBtn").addEventListener("click", function () {
   location.href = "https://wa.me/353851216644?text=" +
     encodeURIComponent("شكوى/اقتراح من تطبيق خدماتي: " + text);
 });
-var APP_VERSION_CODE = 37; // must match --version-code in build.sh
-var APP_VERSION_NAME = "3.0";
+var APP_VERSION_CODE = 38; // must match --version-code in build.sh
+var APP_VERSION_NAME = "3.1";
 function checkForUpdate() {
   try {
     if (sessionStorage.getItem("tawari_update_dismissed")) return;

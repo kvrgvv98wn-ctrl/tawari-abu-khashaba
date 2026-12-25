@@ -2766,9 +2766,13 @@ document.getElementById("micBtn").addEventListener("click",function(){var i=docu
 document.getElementById("emgAll").addEventListener("click",function(){openTile("أرقام حكومية مهمة");});
 document.getElementById("headFav").addEventListener("click",function(){document.getElementById("navFav").click();});
 document.getElementById("headNew").addEventListener("click",openNotifications);
-var APP_VERSION_CODE = 58; // must match --version-code in build.sh
-var APP_VERSION_NAME = "8.4";
+var APP_VERSION_CODE = 59; // must match --version-code in build.sh
+var APP_VERSION_NAME = "8.5";
 function checkForUpdate() {
+  /* Android APK only: the native bridge exists solely inside the installed
+     Android app. iPhone/web PWA always loads the newest version, so never
+     show them an APK download prompt. */
+  if (!window.Android) return;
   try {
     if (sessionStorage.getItem("tawari_update_dismissed")) return;
   } catch (e) {}
